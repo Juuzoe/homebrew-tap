@@ -1,0 +1,24 @@
+name: Test formula
+
+# Installs the formula from this checkout and runs its test block, on the
+# platforms it has archives for. A broken checksum or archive layout fails
+# here before anyone runs `brew install`.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  install:
+    name: install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    steps:
+      # Taps and checks out this repository itself.
+      - uses: Homebrew/actions/setup-homebrew@1f8e202ffddf94def7f42f6fa3a482e821489f9c # 2026.07.10.1
+      - run: brew install juuzoe/tap/bloatrail
+      - run: brew test juuzoe/tap/bloatrail
+      - run: bloatrail --version
